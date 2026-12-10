@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self'">
+  <title>Vantage</title>
+  <link rel="stylesheet" href="../../node_modules/@fontsource-variable/inter/index.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource-variable/outfit/index.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <main class="dash" id="dash">
+    <!-- CAMERA -->
+    <section class="panel cam" id="cam">
+      <canvas class="cam-glow" id="camGlow" width="48" height="27"></canvas>
+      <div class="cam-stage">
+        <video id="camVideo" muted autoplay playsinline disablepictureinpicture></video>
+      </div>
+      <div class="cam-vignette"></div>
+
+      <div class="cam-top">
+        <div class="live-pill" id="livePill"><span class="dot"></span><span id="liveText">CONNECTING</span></div>
+        <div class="cam-name" id="camName">Camera</div>
+        <div class="grow"></div>
+        <div class="cam-stats" id="camStats"></div>
+        <div class="cam-tools">
+          <button class="icon-btn" id="btnSnap" title="Snapshot"></button>
+          <button class="icon-btn" id="btnFit" title="Fill / fit"></button>
+          <button class="icon-btn" id="btnCamFull" title="Camera only (double-click)"></button>
+        </div>
+      </div>
+
+      <div class="ptz" id="ptz" hidden>
+        <button class="ptz-btn up" data-x="0" data-y="1" aria-label="Tilt up"></button>
+        <button class="ptz-btn right" data-x="1" data-y="0" aria-label="Pan right"></button>
+        <button class="ptz-btn down" data-x="0" data-y="-1" aria-label="Tilt down"></button>
+        <button class="ptz-btn left" data-x="-1" data-y="0" aria-label="Pan left"></button>
+        <div class="ptz-core"></div>
+      </div>
+      <div class="ptz-presets" id="ptzPresets"></div>
+
+      <div class="cam-overlay" id="camOverlay">
+        <div class="scan"></div>
+        <div class="cam-msg">
+          <div class="cam-msg-icon" id="camMsgIcon"></div>
+          <div class="cam-msg-title" id="camMsgTitle">Connecting to camera</div>
+          <div class="cam-msg-sub" id="camMsgSub"></div>
+          <div class="cam-msg-actions" id="camMsgActions"></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <!-- SIDE COLUMN -->
+    <aside class="side">
+      <section class="panel clock" id="clock">
+        <div class="clock-time" id="clockTime"></div>
+        <div class="clock-date" id="clockDate"></div>
+        <div class="sun-arc" id="sunArc"></div>
+      </section>
+
+      <section class="panel weather" id="weather">
+        <div class="w-head">
+          <div class="w-loc" id="wLoc"></div>
+          <div class="w-updated" id="wUpdated"></div>
+        </div>
+        <div class="w-now">
+          <div class="w-icon" id="wIcon"></div>
+          <div class="w-temp-block">
+            <div class="w-temp" id="wTemp">--</div>
+            <div class="w-cond" id="wCond"></div>
+            <div class="w-hilo" id="wHiLo"></div>
+          </div>
+        </div>
+        <div class="w-metrics" id="wMetrics"></div>
+        <div class="w-hourly" id="wHourly"></div>
+        <div class="w-daily" id="wDaily"></div>
+      </section>
+
+      <section class="panel music" id="music">
+        <div class="music-bg" id="musicBg"></div>
+        <div class="music-row">
+          <div class="music-art" id="musicArt"></div>
+          <div class="music-meta">
+            <div class="music-src" id="musicSrc">YouTube Music</div>
+            <div class="music-title" id="musicTitle"><span>Nothing playing</span></div>
+            <div class="music-artist" id="musicArtist">Open the library to pick something</div>
+          </div>
+          <div class="eq" id="eq"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="music-progress"><div id="musicBar"></div></div>
+        <div class="music-ctrl">
+          <button class="icon-btn" id="mPrev" title="Previous"></button>
+          <button class="icon-btn play" id="mPlay" title="Play / pause"></button>
+          <button class="icon-btn" id="mNext" title="Next"></button>
+          <div class="grow"></div>
+          <button class="chip" id="mOpen">Library</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- NEWS HERO -->
+    <section class="panel hero" id="hero">
+      <div class="hero-media" id="heroMedia"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-progress" id="heroProgress"></div>
+      <div class="hero-body">
+        <div class="hero-kicker">
+          <span class="src-badge" id="heroSrc">NEWS</span>
+          <span class="hero-time" id="heroTime"></span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Loading headlines…</h1>
+        <p class="hero-summary" id="heroSummary"></p>
+      </div>
+      <div class="hero-next" id="heroNext"></div>
+    </section>
+
+    <!-- TICKER -->
+    <footer class="ticker" id="ticker">
+      <div class="ticker-label"><span class="dot"></span>LATEST</div>
+      <div class="ticker-track"><div class="ticker-move" id="tickerMove"></div></div>
+      <div class="ticker-status" id="tickerStatus"></div>
+      <button class="icon-btn gear" id="btnTablet" title="Tablet mode"></button>
+      <button class="icon-btn gear" id="btnSettings" title="Settings (Ctrl+,)"></button>
+    </footer>
+  </main>
+
+  <!-- MUSIC DRAWER (webview stays alive while closed so playback continues) -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">YouTube Music</div>
+      <div class="grow"></div>
+      <button class="icon-btn" id="drawerHome" title="Home"></button>
+      <button class="icon-btn" id="drawerClose" title="Close"></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="modal" id="settings" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">Settings</div>
+          <div class="sheet-sub">Saved on this device. The camera password is stored in your system keychain.</div>
+        </div>
+        <button class="icon-btn" id="settingsClose" title="Close"></button>
+      </div>
+      <div class="sheet-main">
+        <nav class="tabs" id="tabs">
+          <button data-tab="camera" class="active">Camera</button>
+          <button data-tab="weather">Weather &amp; Location</button>
+          <button data-tab="news">News</button>
+          <button data-tab="music">Music</button>
+          <button data-tab="display">Display</button>
+        </nav>
+        <form class="tab-body" id="settingsForm" autocomplete="off"></form>
+      </div>
+      <div class="sheet-foot">
+        <div class="foot-note" id="footNote"></div>
+        <div class="grow"></div>
+        <button class="btn ghost" id="settingsCancel" type="button">Cancel</button>
+        <button class="btn primary" id="settingsSave" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

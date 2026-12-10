@@ -1,0 +1,92 @@
+{
+  "name": "vantage",
+  "productName": "Vantage",
+  "version": "1.0.0",
+  "description": "Full-screen home dashboard: Tapo live camera, clock, weather, news hero and music in one screen.",
+  "main": "src/main/main.js",
+  "author": "Vantage",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "icon": "electron scripts/make-icon.js",
+    "pack:win": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/outfit": "^5.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.vantage.dashboard",
+    "productName": "Vantage",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.lifestyle",
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Vantage connects to your camera on the local network to show its live video."
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png",
+      "maintainer": "Vantage",
+      "synopsis": "Live camera, weather, news and music dashboard",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Vantage"
+        }
+      }
+    },
+    "deb": {
+      "depends": [
+        "libnss3",
+        "libgtk-3-0",
+        "libxss1",
+        "libasound2t64 | libasound2",
+        "libsecret-1-0"
+      ]
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
+  }
+}
