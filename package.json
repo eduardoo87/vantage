@@ -1,7 +1,7 @@
 {
   "name": "vantage",
   "productName": "Vantage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Full-screen home dashboard: Tapo live camera, clock, weather, news hero and music in one screen.",
   "main": "src/main/main.js",
   "author": "Vantage",
@@ -51,7 +51,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-Setup-${version}-${os}-${arch}.${ext}"
     },
     "mac": {
       "target": [
@@ -87,6 +88,9 @@
         "libsecret-1-0"
       ]
     },
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "portable": {
+      "artifactName": "${productName}-${version}-${os}-${arch}-portable.${ext}"
+    }
   }
 }
