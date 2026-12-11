@@ -44,14 +44,15 @@ Each platform must be built **on that platform**, because the bundled ffmpeg bin
 
 Or push a tag such as `v1.0.0` (or run the workflow manually) and **GitHub Actions** (`.github/workflows/build.yml`) builds all of them, including separate Apple Silicon and Intel Mac builds.
 
-### Kali Linux notes
+### Ubuntu / Kali Linux notes
 ```bash
-sudo apt install ./Vantage-1.0.0-linux-amd64.deb     # recommended
+sudo apt install ./Vantage-*-linux-amd64.deb     # recommended
 # or AppImage:
 sudo apt install libfuse2t64 && chmod +x Vantage-*.AppImage && ./Vantage-*.AppImage
 ```
 - Run it as your normal user. If you must run as **root**, Chromium requires `vantage --no-sandbox`.
 - The password is saved through the keyring (`gnome-keyring` / `kwallet`). Without one, Vantage warns you and stores it in your user-only app data folder instead.
+- On first start Ubuntu may ask you to **choose a password for a new keyring**. If you sign in with a password, enter that same password: the keyring then unlocks by itself at login. With **automatic login** (a wall display), nothing unlocks it, so it would ask every boot. Leave the password blank instead (Ubuntu warns it is stored unencrypted). The saved camera password then has the same protection as any file in your home folder.
 - If the bundled ffmpeg can't start, `sudo apt install ffmpeg` and set the path in Settings → Camera.
 
 ### macOS notes
