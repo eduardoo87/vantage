@@ -15,6 +15,9 @@ const news = require('./news');
 const { Spotify, PREFERRED_PORT } = require('./spotify');
 
 const DEMO_FLAG = process.argv.includes('--demo');
+
+// Let the camera keep playing with sound after a reconnect, without needing a click first.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const MUSIC_PARTITION = 'persist:music';
 
 // Google and YouTube refuse sign-in from user agents that advertise Electron.

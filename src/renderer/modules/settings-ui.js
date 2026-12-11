@@ -91,7 +91,7 @@ function camera() {
     <div style="height:10px"></div>
     ${toggle('camera.ptz', c.ptz, 'Pan & tilt controls', 'On-screen joystick and presets over ONVIF (Tapo uses port 2020).')}
     ${toggle('camera.transcode', c.transcode, 'Transcode to H.264', 'Only needed if the camera is set to H.265 or the picture stays black. Uses more CPU.')}
-    ${toggle('camera.audio', c.audio, 'Camera audio', 'Adds the microphone track (muted until you unmute the video).')}
+    ${toggle('camera.audio', c.audio, 'Camera audio', 'Plays the camera microphone. Mute it with the speaker button on the camera.')}
     ${toggle('camera.demo', c.demo, 'Demo feed', 'Show a generated test picture instead of the camera.')}
     <div style="height:14px"></div>
     <div class="row">${field('ONVIF port', text('camera.onvifPort', c.onvifPort, '2020', 'number'))}${field('Custom ffmpeg path (optional)', text('camera.ffmpegPath', c.ffmpegPath || '', 'Bundled ffmpeg is used when empty'))}</div>`;

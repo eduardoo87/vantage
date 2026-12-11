@@ -35,10 +35,16 @@ function buildArgs(cam, password) {
   if (demo) {
     args.push(
       '-re', '-f', 'lavfi',
-      '-i', 'testsrc2=size=1920x1080:rate=25,drawbox=x=0:y=ih-90:w=iw:h=90:color=black@0.45:t=fill',
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
-      '-pix_fmt', 'yuv420p', '-g', '50', '-b:v', '2500k', '-an'
+      '-i', 'testsrc2=size=1920x1080:rate=25,drawbox=x=0:y=ih-90:w=iw:h=90:color=black@0.45:t=fill'
     );
+    // With "Camera audio" on, the demo adds a soft beep once a second to test sound.
+    if (cam.audio) args.push('-re', '-f', 'lavfi', '-i', 'sine=frequency=660:beep_factor=2:sample_rate=16000,volume=0.25', '-map', '0:v', '-map', '1:a');
+    args.push(
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
+      '-pix_fmt', 'yuv420p', '-g', '50', '-b:v', '2500k'
+    );
+    if (cam.audio) args.push('-c:a', 'aac', '-b:a', '64k', '-ar', '16000', '-ac', '1');
+    else args.push('-an');
   } else {
     args.push(
       '-rtsp_transport', 'tcp',

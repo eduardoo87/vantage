@@ -476,6 +476,7 @@ body.idle, body.idle * { cursor: none !important; }
 .ptz-btn, .sp-track, .sp-vol input { touch-action: none; }
 .hero { touch-action: pan-y; }
 .icon-btn.on { background: color-mix(in srgb, var(--accent) 55%, transparent); border-color: color-mix(in srgb, var(--accent) 80%, transparent); }
+.icon-btn.dim { opacity: .55; }
 
 /* ---------- tablet mode ---------- */
 /* No hover on touch: camera controls appear on tap (.show-controls) instead. */

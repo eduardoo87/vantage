@@ -7,6 +7,7 @@ let video, ms, sb, queue = [], mime = '';
 let state = { state: 'connecting', demo: false };
 let lastFrames = 0, fps = 0, kbps = 0;
 let presetsLoaded = false;
+let hasAudio = false;
 
 export function initCamera(s) {
   settings = s;
@@ -32,6 +33,8 @@ export function initCamera(s) {
   });
   initTabletTaps(cam);
   $('#btnSnap').onclick = snapshot;
+  $('#btnSound').onclick = toggleSound;
+  paintSound();
 
   v.camera.onInit(({ codec, init, demo }) => setup(codec, init, demo));
   v.camera.onData((chunk) => { queue.push(chunk); pump(); });
@@ -43,13 +46,42 @@ export function initCamera(s) {
   setInterval(glow, 200);
   initPtz();
 
-  bus.on('settings', (n) => { settings = n; applyName(); presetsLoaded = false; updatePtzVisibility(); });
+  bus.on('settings', (n) => { settings = n; applyName(); presetsLoaded = false; updatePtzVisibility(); paintSound(); });
   bus.on('refresh', () => v.camera.start());
   applyName();
   v.camera.start();
 }
 
 const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+// ---------- Sound ----------
+// Sound plays when the stream carries an audio track and the user hasn't muted it
+// (remembered across restarts). The camera only sends audio with "Camera audio" on.
+const soundWanted = () => localStorage.getItem('camSound') !== '0';
+
+function paintSound() {
+  const b = $('#btnSound');
+  const on = hasAudio && soundWanted();
+  video.muted = !on;
+  b.innerHTML = on ? icon.volume : icon.muted;
+  b.classList.toggle('on', on);
+  b.classList.toggle('dim', !hasAudio);
+  b.title = hasAudio ? (on ? 'Mute' : 'Unmute')
+    : settings.camera.audio ? 'No sound from the camera' : 'Sound is off (Settings → Camera)';
+}
+
+function toggleSound() {
+  if (!hasAudio) {
+    if (!settings.camera.audio && !state.demo) toast('Turn on "Camera audio" in Settings → Camera to hear the camera.');
+    else if (!settings.camera.audio) toast('Turn on "Camera audio" in Settings → Camera to hear a test tone.');
+    else toast('The camera is not sending sound. Check that its microphone is on in the Tapo app.');
+    return;
+  }
+  localStorage.setItem('camSound', soundWanted() ? '0' : '1');
+  paintSound();
+  if (!video.muted) video.play().catch(() => {});
+  toast(video.muted ? 'Camera muted' : 'Camera sound on');
+}
 
 // Tablet mode: there is no hover, so a tap on the picture shows the controls (snapshot, fit,
 // camera-only, joystick, presets) and they hide again after a few seconds without touches.
@@ -103,6 +135,8 @@ function setup(codec, init, demo) {
   teardown();
   mime = `video/mp4; codecs="${codec}"`;
   state.demo = demo;
+  hasAudio = /mp4a/.test(codec);
+  paintSound();
   if (!window.MediaSource || !MediaSource.isTypeSupported(mime)) {
     onStatus({ state: 'error', message: `This system cannot play ${codec}.`, detail: 'Turn on "Transcode to H.264" in Settings → Camera.' });
     return;
