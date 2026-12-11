@@ -6,7 +6,9 @@ A full-screen home dashboard for a laptop. Everything is on one screen at once:
 - **Clock**: large animated clock with date and a sunrise/sunset daylight arc
 - **Weather**: location detected from your IP or picked manually. Current conditions with animated icons, feels-like, humidity, wind, UV, air quality, rain chance, a 16-hour temperature curve and a multi-day forecast
 - **News hero**: rotating full-bleed headlines with images (BBC by default, plus Guardian, Sky, Al Jazeera, NPR, Ars Technica, The Verge or any RSS feed), an "Up next" queue and a scrolling ticker
-- **Music**: choose **YouTube Music** (plays inside the app) or **Spotify** (signed in through your default browser, controls the Spotify app or web player). Both share the same mini player (artwork, title, play / pause / skip) and slide-out library
+- **Music**: choose **Radio** (about 50,000 live stations from every country, with the song title when the station sends it), **YouTube Music** (plays inside the app) or **Spotify** (signed in through your default browser, controls the Spotify app or web player). All share the same mini player (artwork, title, play / pause / skip) and slide-out library
+- **Status bar**: camera state, number of stories, and **power**: plugged in (green) or *On battery · 43%* (amber, red and pulsing when low, with a warning at 20% and 10%)
+- **Updates**: checks GitHub for a new version and shows an **Update** button in the bottom bar
 
 One codebase builds native apps for **Windows**, **macOS** and **Linux (Kali / Debian / Ubuntu)**.
 
@@ -106,9 +108,15 @@ Vantage does not record video. Only snapshots you take are saved. For recording,
 
 Settings live in the per-user app data folder (`%APPDATA%\Vantage`, `~/Library/Application Support/Vantage`, `~/.config/Vantage`). The camera password is encrypted with the OS keychain (Electron `safeStorage`) and never sent to the dashboard UI.
 
-## Music: YouTube Music or Spotify
+## Music: Radio, YouTube Music or Spotify
 
 Pick one in **Settings → Music**. You can switch back and forth at any time.
+
+**Radio** uses the free community [Radio Browser](https://www.radio-browser.info) directory (about 50,000 stations, no account):
+- In **Settings → Music → Radio** (or **Library** on the music card), pick a **country** and optionally search by name or genre (*jazz*, *news*, *rock*…).
+- Tap the **star** on stations you like. They become **your stations**: tap one to play it, and ⏮ ⏭ on the dashboard switch between them. Reorder or remove them in Settings.
+- The song title appears when the station sends it (ICY metadata). The radio resumes after a restart if it was playing.
+- Streams play through a small relay inside Vantage on `127.0.0.1` (random port, secret path, only for stations you picked), so older `http://` stations play and the title can be read. HLS-only stations are left out of the list because they can't be played.
 
 **YouTube Music** plays inside Vantage. Google blocks sign-in from apps that embed a browser ("This browser or app may not be secure"), so it plays without your account.
 
@@ -125,6 +133,21 @@ One-time Spotify setup (about two minutes; the Settings tab walks you through it
 4. Press **Sign in with Spotify**, approve in the browser, come back, press **Save**.
 
 A personal Spotify app allows up to 5 accounts; add others under **User Management** in the dashboard.
+
+## Updates
+
+Vantage checks the [releases](https://github.com/eduardoo87/vantage/releases) shortly after it starts and every 6 hours (also **Settings → Display → Check for updates**). When a newer version exists, an **Update** button appears in the bottom bar. **Update now**:
+
+| Installed as | What happens |
+|---|---|
+| Ubuntu / Debian `.deb` | Downloads the new `.deb`, asks for your password (`pkexec apt-get install`), restarts |
+| AppImage | Downloads it, replaces the AppImage file, restarts |
+| Windows installer | Downloads the setup, installs silently, restarts |
+| Windows portable | Saves the new portable `.exe` to Downloads |
+| macOS | Downloads and opens the `.dmg`; drag Vantage into Applications |
+| From source | Opens the release page (`git pull` and `npm install`) |
+
+Every download is checked against the SHA-256 digest GitHub publishes for the file; a mismatch is deleted and nothing is installed. To publish a version: bump `version` in `package.json`, commit, and push a tag `vX.Y.Z`.
 
 ## Troubleshooting
 
@@ -157,4 +180,4 @@ YouTube Music ──▶ sandboxed <webview> (persistent session) ◀── mini 
 With stream copy, ffmpeg only repackages the camera's H.264, so CPU use stays low and latency is typically under a second.
 
 ### Developer test hooks
-`VANTAGE_USERDATA=<dir>` uses an isolated profile. `VANTAGE_SHOT=<file.png>` with `VANTAGE_SIZE=1920x1080` and `VANTAGE_SHOT_DELAY=ms` saves a screenshot and quits; add `VANTAGE_SHOT_HIDDEN=1` to render off-screen. `VANTAGE_SPOTIFY_MOCK=1` feeds sample Spotify data so the player layout can be checked without an account.
+`VANTAGE_USERDATA=<dir>` uses an isolated profile. `VANTAGE_SHOT=<file.png>` with `VANTAGE_SIZE=1920x1080` and `VANTAGE_SHOT_DELAY=ms` saves a screenshot and quits; add `VANTAGE_SHOT_HIDDEN=1` to render off-screen. `VANTAGE_SPOTIFY_MOCK=1` feeds sample Spotify data so the player layout can be checked without an account. `VANTAGE_SHOT_JS` runs a script in the page (at `VANTAGE_SHOT_JS_AT` ms, default half the delay). `VANTAGE_PRETEND_VERSION=1.0.0` makes the update check treat this copy as that version.

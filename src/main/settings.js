@@ -39,7 +39,8 @@ const DEFAULTS = {
   },
   music: {
     provider: 'ytmusic',    // 'ytmusic' | 'spotify' | 'none'
-    spotifyClientId: ''
+    spotifyClientId: '',
+    radio: { country: '', favorites: [] }   // favourites: station objects from the directory
   },
   display: {
     fullscreen: true,

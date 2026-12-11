@@ -44,7 +44,8 @@ export function toast(msg, onClick) {
 const subs = {};
 export const bus = {
   on(evt, fn) { (subs[evt] ||= []).push(fn); },
-  emit(evt, data) { (subs[evt] || []).forEach((fn) => fn(data)); }
+  off(evt, fn) { subs[evt] = (subs[evt] || []).filter((f) => f !== fn); },
+  emit(evt, data) { [...(subs[evt] || [])].forEach((fn) => fn(data)); }
 };
 
 // Temperature (°C) -> colour, used by forecast bars.

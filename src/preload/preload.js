@@ -40,6 +40,18 @@ contextBridge.exposeInMainWorld('vantage', {
   music: {
     clear: () => ipcRenderer.invoke('music:clear')
   },
+  radio: {
+    countries: () => ipcRenderer.invoke('radio:countries'),
+    stations: (q) => ipcRenderer.invoke('radio:stations', q),
+    play: (station) => ipcRenderer.invoke('radio:play', station),
+    stop: () => ipcRenderer.invoke('radio:stop'),
+    onMeta: on('radio:meta')
+  },
+  update: {
+    check: () => ipcRenderer.invoke('update:check'),
+    install: () => ipcRenderer.invoke('update:install'),
+    onProgress: on('update:progress')
+  },
   spotify: {
     info: () => ipcRenderer.invoke('spotify:info'),
     connect: (clientId) => ipcRenderer.invoke('spotify:connect', clientId),
@@ -56,6 +68,7 @@ contextBridge.exposeInMainWorld('vantage', {
     showItem: (file) => ipcRenderer.invoke('shell:showItem', file),
     toggleFullscreen: () => ipcRenderer.invoke('app:toggleFullscreen'),
     quit: () => ipcRenderer.invoke('app:quit'),
+    version: () => ipcRenderer.invoke('app:version'),
     onShortcut: on('shortcut')
   }
 });

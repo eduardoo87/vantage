@@ -2,10 +2,12 @@ import { $, bus, esc } from './util.js';
 import { icon } from './icons.js';
 import { createYouTube } from './music-ytm.js';
 import { createSpotify } from './music-spotify.js';
+import { createRadio } from './music-radio.js';
 
 // Shared mini player + slide-out drawer. The actual source is a "provider":
 //   YouTube Music – embedded web player (<webview>)
 //   Spotify       – official Web API, controlling the Spotify app / browser web player
+//   Radio         – internet radio stations by country (Radio Browser directory)
 // Each provider calls ui.render(info) with { title, artist, album, art, playing, t, d } or null.
 
 let settings;
@@ -58,7 +60,7 @@ function apply() {
   render(null, true);
   if (id === 'none') return;
 
-  provider = id === 'spotify' ? createSpotify(ui, settings) : createYouTube(ui, settings);
+  provider = id === 'spotify' ? createSpotify(ui, settings) : id === 'radio' ? createRadio(ui, settings) : createYouTube(ui, settings);
   $('#musicSrc').innerHTML = provider.label;
   $('#musicSrc').style.color = provider.color;
   $('.drawer-title').innerHTML = `<span style="width:20px;height:20px;display:inline-flex">${provider.logo}</span>${provider.name}`;

@@ -13,6 +13,8 @@ const { OnvifPtz } = require('./onvif');
 const weather = require('./weather');
 const news = require('./news');
 const { Spotify, PREFERRED_PORT } = require('./spotify');
+const radio = require('./radio');
+const { Updater } = require('./updater');
 
 const DEMO_FLAG = process.argv.includes('--demo');
 
@@ -37,6 +39,9 @@ const spotify = new Spotify({
 function send(channel, payload) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
 }
+
+const relay = new radio.RadioRelay(send);
+const updater = new Updater(send);
 
 const camera = new CameraStream({
   send,
@@ -146,7 +151,7 @@ function createWindow() {
     win.webContents.on('console-message', (e) => log.push(`[${e.level}] ${e.message} (${e.sourceId}:${e.lineNumber})`));
     win.webContents.once('did-finish-load', () => {
       if (process.env.VANTAGE_SHOT_JS) {
-        setTimeout(() => win.webContents.executeJavaScript(process.env.VANTAGE_SHOT_JS).catch((e) => log.push(`shot-js: ${e.message}`)), delay / 2);
+        setTimeout(() => win.webContents.executeJavaScript(process.env.VANTAGE_SHOT_JS).catch((e) => log.push(`shot-js: ${e.message}`)), Number(process.env.VANTAGE_SHOT_JS_AT) || delay / 2);
       }
       setTimeout(async () => {
         const img = await win.webContents.capturePage();
@@ -271,6 +276,17 @@ handleUnlessMocked('spotify:state', sp(() => spotify.state()));
 handleUnlessMocked('spotify:devices', sp(() => spotify.devices()));
 handleUnlessMocked('spotify:playlists', sp(() => spotify.playlists()));
 handleUnlessMocked('spotify:control', sp((_e, action, arg) => spotify.control(action, arg)));
+// Radio
+ipcMain.handle('radio:countries', wrap(async () => ({ countries: await radio.countries() })));
+ipcMain.handle('radio:stations', wrap(async (_e, q) => ({ stations: await radio.stations(q || {}) })));
+ipcMain.handle('radio:play', wrap(async (_e, station) => ({ src: await relay.register(station || {}) })));
+ipcMain.handle('radio:stop', () => { relay.stop(); return true; });
+
+// Updates
+ipcMain.handle('update:check', wrap(() => updater.check()));
+ipcMain.handle('update:install', () => updater.install());
+ipcMain.handle('app:version', () => app.getVersion());
+
 ipcMain.handle('spotify:openPlayer', sp((_e, prefer) => spotify.openPlayer(prefer)));
 
 ipcMain.handle('app:openExternal', (_e, url) => openExternal(url));

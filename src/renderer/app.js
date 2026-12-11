@@ -7,6 +7,8 @@ import { initWeather } from './modules/weather.js';
 import { initNews } from './modules/news.js';
 import { initMusic } from './modules/music.js';
 import { initSettings, open as openSettings } from './modules/settings-ui.js';
+import { initRadioStore } from './modules/radio-ui.js';
+import { initUpdates } from './modules/updates.js';
 
 const v = window.vantage;
 document.body.insertAdjacentHTML('afterbegin', WEATHER_DEFS);
@@ -16,12 +18,14 @@ const settings = await v.settings.get();
 let current = settings;
 let sun = null;
 
+initRadioStore(settings);
 initSettings(settings);
 initClock(settings);
 initCamera(settings);
 initWeather(settings);
 initNews(settings);
 initMusic(settings);
+initUpdates();
 
 bus.on('settings', (s) => { current = s; applyAccent(); applyTablet(); });
 bus.on('sun', (t) => { sun = t; applyAccent(); });
@@ -92,8 +96,42 @@ bus.on('news-count', (n) => { newsCount = n; renderStatus(); });
 function renderStatus() {
   const camCls = camState === 'live' ? '' : camState === 'connecting' || camState === 'demo' ? 'mid' : 'bad';
   const camTxt = { live: 'Camera live', demo: 'Demo feed', connecting: 'Connecting' }[camState] || 'Camera offline';
-  $('#tickerStatus').innerHTML = `<span><i class="${camCls}"></i>${camTxt}</span>${newsCount ? `<span><i></i>${newsCount} stories</span>` : ''}`;
+  $('#tickerStatus').innerHTML = `<span><i class="${camCls}"></i>${camTxt}</span>${newsCount ? `<span><i></i>${newsCount} stories</span>` : ''}${powerHtml()}`;
 }
+
+// ---------- power (battery / plugged in) ----------
+// Battery Status API: UPower on Linux, the OS on Windows/macOS. A PC with no battery reports
+// "charging, 100 %" and simply shows as plugged in.
+let power = null;
+function powerHtml() {
+  if (!power) return '';
+  const pct = Math.round(power.level * 100);
+  if (power.charging) {
+    return `<span class="pwr ac" title="Plugged in${pct < 100 ? `, charging (${pct} %)` : ''}">${icon.plug}${pct < 100 ? `${pct}%` : 'Plugged in'}</span>`;
+  }
+  const cls = pct <= 15 ? 'crit' : pct <= 30 ? 'low' : 'bat';
+  return `<span class="pwr ${cls}" title="Running on battery">${icon.battery}<b style="--lvl:${pct}"></b>On battery · ${pct}%</span>`;
+}
+(async () => {
+  if (!navigator.getBattery) return;
+  try {
+    const b = await navigator.getBattery();
+    const update = (announce) => {
+      const was = power ? power.charging : null;
+      power = { level: b.level, charging: b.charging };
+      renderStatus();
+      if (announce && was !== null && was !== b.charging) toast(b.charging ? 'Plugged in' : 'Running on battery');
+    };
+    b.addEventListener('chargingchange', () => update(true));
+    b.addEventListener('levelchange', () => {
+      const before = power ? Math.round(power.level * 100) : 100;
+      update(false);
+      const now = Math.round(b.level * 100);
+      if (!b.charging && ((before > 20 && now <= 20) || (before > 10 && now <= 10))) toast(`Battery low: ${now}%. Plug in the charger.`);
+    });
+    update(false);
+  } catch { /* no battery API */ }
+})();
 renderStatus();
 
 // ---------- idle cursor ----------

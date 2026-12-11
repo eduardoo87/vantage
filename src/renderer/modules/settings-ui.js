@@ -1,5 +1,6 @@
 import { $, $$, bus, esc } from './util.js';
 import { icon } from './icons.js';
+import { createBrowser, favourites, removeFav, moveFav, art, describe, flag } from './radio-ui.js';
 
 const v = window.vantage;
 let current;   // saved settings (public view)
@@ -28,7 +29,12 @@ export function initSettings(s) {
   bus.on('open-settings', (t) => open(t));
   bus.on('spotify-connected', () => { current.music.spotifyConnected = true; });
   // Settings saved elsewhere (e.g. the tablet button) must not be undone by a later Save here.
-  bus.on('settings', (n) => { current = n; });
+  bus.on('settings', (n) => {
+    current = n;
+    // Radio stations are saved the moment they change; keep an open form in step.
+    if (draft) draft.music.radio = JSON.parse(JSON.stringify(n.music.radio || {}));
+    if (!$('#settings').hidden && tab === 'music') paintRadioFavs();
+  });
   v.app.onShortcut((k) => { if (k === 'settings') ($('#settings').hidden ? open() : close()); });
 }
 
@@ -141,8 +147,16 @@ function music() {
   const m = draft.music;
   return `
     <h3>Music player</h3>
-    <p class="hint">Pick where music comes from. You can switch any time; the mini player on the dashboard works the same for both.</p>
-    <div class="row one">${field('Provider', seg('music.provider', m.provider, [['ytmusic', 'YouTube Music'], ['spotify', 'Spotify'], ['none', 'Off']]))}</div>
+    <p class="hint">Pick where music comes from. You can switch any time; the mini player on the dashboard works the same for all of them.</p>
+    <div class="row one">${field('Provider', seg('music.provider', m.provider, [['radio', 'Radio'], ['ytmusic', 'YouTube Music'], ['spotify', 'Spotify'], ['none', 'Off']]))}</div>
+
+    <div id="mRadio" ${m.provider === 'radio' ? '' : 'hidden'}>
+      <p class="hint">Live radio from around the world (the free Radio Browser directory, about 50,000 stations). Tap the <b>star</b> on stations you like: they become <b>your stations</b>, and the ⏮ ⏭ buttons on the dashboard switch between them. The song title shows when the station sends it.</p>
+      <h3>Your stations</h3>
+      <div class="rd-favs" id="rdFavs"></div>
+      <h3>Find stations</h3>
+      <div id="rdBrowser"></div>
+    </div>
 
     <div id="mYt" ${m.provider === 'ytmusic' ? '' : 'hidden'}>
       <p class="hint">YouTube Music plays inside Vantage. Open <b>Library</b> on the music card and pick something. Google doesn't allow signing in from apps that embed a browser, so it plays without your account.</p>
@@ -189,11 +203,34 @@ function display() {
     <p class="hint" style="line-height:2.1">
       <span class="kbd">F11</span> full screen &nbsp; <span class="kbd">${mod} ,</span> settings &nbsp; <span class="kbd">F5</span> refresh everything<br>
       <span class="kbd">← →</span> previous / next headline &nbsp; <span class="kbd">Double-click camera</span> camera only &nbsp; <span class="kbd">Esc</span> close panels
-    </p>`;
+    </p>
+    <div style="height:14px"></div>
+    <h3>About &amp; updates</h3>
+    <div class="sp-status" id="updRow"><span class="dot"></span><span class="grow" id="updText">Vantage</span>
+      <button class="btn sm" type="button" id="btnUpdCheck">Check for updates</button></div>
+    <p class="hint">Vantage checks for a new version shortly after it starts and every 6 hours. When there is one, an <b>Update</b> button appears in the bottom bar.</p>`;
 }
 
 // ---------- behaviour per tab ----------
 const wire = {
+  async display() {
+    $('#updText').textContent = `Vantage ${await v.app.version()}`;
+    $('#btnUpdCheck').onclick = () => {
+      const b = $('#btnUpdCheck');
+      b.disabled = true;
+      b.textContent = 'Checking…';
+      bus.emit('update-check', (r) => {
+        b.disabled = false;
+        b.textContent = 'Check for updates';
+        const row = $('#updRow');
+        if (!row) return;
+        row.classList.toggle('on', Boolean(r.ok && !r.available));
+        $('#updText').textContent = !r.ok ? `Could not check: ${r.error}`
+          : r.available ? `Vantage ${r.latest} is available (you have ${r.current}). Use the Update button in the bottom bar.`
+          : `Vantage ${r.current} is up to date`;
+      });
+    };
+  },
   camera() {
     $('#btnTest').onclick = async () => {
       collect();
@@ -252,6 +289,21 @@ const wire = {
       draft.music.provider = p;
       $('#mYt').hidden = p !== 'ytmusic';
       $('#mSp').hidden = p !== 'spotify';
+      $('#mRadio').hidden = p !== 'radio';
+      if (p === 'radio' && !$('#rdBrowser').childElementCount) createBrowser($('#rdBrowser'));
+    };
+    paintRadioFavs();
+    if (draft.music.provider === 'radio') createBrowser($('#rdBrowser'));
+    $('#rdFavs').onclick = async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const id = b.closest('[data-id]').dataset.id;
+      if (b.dataset.act === 'rm') await removeFav(id);
+      else await moveFav(id, b.dataset.act === 'up' ? -1 : 1);
+      const br = $('#rdBrowser .rd-list');
+      if (br) br.querySelectorAll('[data-id]').forEach((row) => {
+        if (row.dataset.id === id) { const f = row.querySelector('[data-fav]'); f.classList.remove('on'); f.innerHTML = icon.star; }
+      });
     };
     $$('[name="music.provider"]').forEach((r) => { r.onchange = show; });
     $('#btnMusicClear').onclick = async (e) => {
@@ -325,6 +377,18 @@ const wire = {
     };
   }
 };
+
+function paintRadioFavs() {
+  const el = $('#rdFavs');
+  if (!el) return;
+  const list = favourites();
+  el.innerHTML = list.length
+    ? list.map((st, i) => `<div class="rd-fav-row" data-id="${esc(st.id)}">${art(st)}<div class="rd-meta"><b>${esc(st.name)}</b><span>${flag(st.cc)} ${esc(describe(st))}</span></div>
+        <button type="button" class="icon-btn sm" data-act="up" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="icon-btn sm" data-act="down" title="Move down" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="icon-btn sm" data-act="rm" title="Remove">${icon.x}</button></div>`).join('')
+    : '<div class="rd-empty">No stations yet. Star some below.</div>';
+}
 
 // Read form controls back into the draft.
 function collect() {
