@@ -95,7 +95,9 @@ Turn the screen to **portrait** and the layout restacks automatically (camera on
 
 ## Settings reference
 
-- **Camera**: name, IP, RTSP port, account, quality (2K / 360p), pan & tilt, *Transcode to H.264* (only if the camera sends H.265 or the picture stays black), audio, demo feed, ONVIF port, custom ffmpeg path.
+- **Camera**: name, IP, RTSP port, account, quality (2K / 360p), *Playback* (**Smooth**: about 1.5 s behind live, rides out Wi-Fi hiccups; **Lowest delay**: about 0.3 s behind but stutters on any network hiccup), pan & tilt, *Transcode to H.264* (only if the camera sends H.265; the Tapo C230 sends H.264, so leave it off: transcoding costs a lot of CPU and makes video less smooth), audio (speaker button on the camera to mute), demo feed, ONVIF port, custom ffmpeg path.
+
+Vantage does not record video. Only snapshots you take are saved. For recording, use the camera's microSD card or the Tapo app.
 - **Weather & Location**: detect from IP, or search for a city. °C/°F, km/h, mph or m/s, 24h/12h clock. An IP lookup on a VPN shows the VPN's exit location, so pick a city manually in that case.
 - **News**: choose providers, add your own RSS/Atom URLs, seconds per headline.
 - **Music**: YouTube Music, Spotify or off. Switch any time.

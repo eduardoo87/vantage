@@ -83,6 +83,7 @@ function camera() {
       ${field('Stream quality', seg('camera.stream', c.stream, [['stream1', 'High (2K)'], ['stream2', 'Low (360p)']]))}
       ${field('RTSP port', text('camera.port', c.port, '554', 'number'))}
     </div>
+    <div class="row one">${field('Playback', seg('camera.playback', c.playback || 'smooth', [['smooth', 'Smooth (≈1.5 s delay)'], ['live', 'Lowest delay']]))}</div>
     <div style="display:flex;gap:10px;align-items:center;margin:4px 0 4px">
       <button class="btn sm" type="button" id="btnTest">Test connection</button>
       ${c.hasPassword ? '<button class="btn ghost sm" type="button" id="btnClearPw">Forget saved password</button>' : ''}
@@ -90,7 +91,7 @@ function camera() {
     <div class="result" id="testResult"></div>
     <div style="height:10px"></div>
     ${toggle('camera.ptz', c.ptz, 'Pan & tilt controls', 'On-screen joystick and presets over ONVIF (Tapo uses port 2020).')}
-    ${toggle('camera.transcode', c.transcode, 'Transcode to H.264', 'Only needed if the camera is set to H.265 or the picture stays black. Uses more CPU.')}
+    ${toggle('camera.transcode', c.transcode, 'Transcode to H.264', 'Only for cameras set to H.265 (Test connection tells you). Uses a lot of CPU and makes video less smooth.')}
     ${toggle('camera.audio', c.audio, 'Camera audio', 'Plays the camera microphone. Mute it with the speaker button on the camera.')}
     ${toggle('camera.demo', c.demo, 'Demo feed', 'Show a generated test picture instead of the camera.')}
     <div style="height:14px"></div>
@@ -202,9 +203,11 @@ const wire = {
       const res = await v.camera.test({ ...draft.camera });
       r.className = `result ${res.ok ? 'ok' : 'bad'}`;
       r.textContent = res.ok
-        ? `${res.message}${res.needsTranscode ? '\nThis camera sends H.265: turn on "Transcode to H.264" below.' : ''}`
+        ? `${res.message}${res.needsTranscode ? '\nThis camera sends H.265: turn on "Transcode to H.264" below.'
+          : draft.camera.transcode ? '\nThis camera already sends H.264, so "Transcode to H.264" has been switched off (smoother, less CPU). Save to apply.' : ''}`
         : `${res.message}${res.detail ? `\n${res.detail}` : ''}`;
       if (res.ok && res.needsTranscode) { draft.camera.transcode = true; $('[name="camera.transcode"]').checked = true; }
+      else if (res.ok && draft.camera.transcode) { draft.camera.transcode = false; $('[name="camera.transcode"]').checked = false; }
     };
     const clr = $('#btnClearPw');
     if (clr) clr.onclick = () => { draft.camera.clearPassword = true; clr.textContent = 'Password will be removed on Save'; clr.disabled = true; };

@@ -1,7 +1,7 @@
 {
   "name": "vantage",
   "productName": "Vantage",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Full-screen home dashboard: Tapo live camera, clock, weather, news hero and music in one screen.",
   "main": "src/main/main.js",
   "author": "Vantage",

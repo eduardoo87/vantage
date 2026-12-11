@@ -199,13 +199,29 @@ function onUpdateEnd() {
     const start = b.start(0);
     if (video.currentTime < start) video.currentTime = start;
     const lag = end - video.currentTime;
-    // Stay at the live edge: jump if far behind, speed up slightly if a little behind.
-    if (lag > 1.5) video.currentTime = Math.max(start, end - 0.3);
-    video.playbackRate = lag > 0.6 ? 1.08 : 1;
-    if (video.paused) video.play().catch(() => {});
+    pace(lag, start, end);
+    // Smooth mode collects about a second of video before starting, so it starts with a reserve.
+    if (video.paused && lag >= (settings.camera.playback === 'live' ? 0 : 1)) video.play().catch(() => {});
     if (trim(false)) return;
   }
   pump();
+}
+
+// How far behind the newest frame we play. A bigger reserve absorbs the bursts and short
+// gaps of Wi-Fi delivery; 'live' keeps the delay lowest but stutters on any hiccup.
+// Speed changes are small and use hysteresis so motion speed doesn't visibly flap.
+const PACE = {
+  smooth: { jump: 5, fast: 2.6, slow: 0.7, target: 1.5, up: 1.03, down: 0.97 },
+  live: { jump: 1.5, fast: 0.6, slow: 0, target: 0.3, up: 1.08, down: 1 }
+};
+function pace(lag, start, end) {
+  const p = PACE[settings.camera.playback] || PACE.smooth;
+  if (lag > p.jump) { video.currentTime = Math.max(start, end - p.target); video.playbackRate = 1; return; }
+  let rate = video.playbackRate;
+  if (lag > p.fast) rate = p.up;
+  else if (lag < p.slow) rate = p.down;
+  else if ((rate > 1 && lag <= p.target) || (rate < 1 && lag >= p.target)) rate = 1;
+  if (rate !== video.playbackRate) video.playbackRate = rate;
 }
 
 function trim(force) {

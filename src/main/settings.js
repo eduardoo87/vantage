@@ -18,6 +18,7 @@ const DEFAULTS = {
     audio: false,
     ptz: true,
     onvifPort: 2020,
+    playback: 'smooth',     // 'smooth' (~1.5 s buffer, rides out Wi-Fi hiccups) | 'live' (lowest delay)
     demo: false
   },
   location: {
